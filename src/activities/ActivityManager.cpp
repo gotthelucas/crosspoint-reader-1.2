@@ -12,6 +12,7 @@
 #include "reader/ReaderActivity.h"
 #include "settings/SettingsActivity.h"
 #include "util/FullScreenMessageActivity.h"
+#include "esp_ota_ops.h"
 
 void ActivityManager::begin() {
   xTaskCreate(&renderTaskTrampoline, "ActivityManagerRender",
@@ -161,6 +162,26 @@ void ActivityManager::replaceActivity(std::unique_ptr<Activity>&& newActivity) {
     currentActivity = std::move(newActivity);
     currentActivity->onEnter();
   }
+}
+
+void ActivityManager::goToApp1() {
+    const esp_partition_t *partition = esp_partition_find_first(
+        ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_OTA_1, NULL);
+
+    if (partition != nullptr) {
+        // Opcional: Mostrar mensaje en pantalla antes de reiniciar
+        // goToFullScreenMessage("Reiniciando en App1...", EpdFontFamily::Style::BOLD);
+        
+        if (esp_ota_set_boot_partition(partition) == ESP_OK) {
+            LOG_DBG("ACT", "Partición de inicio cambiada a app1. Reiniciando...");
+            delay(500);
+            esp_restart();
+        } else {
+            LOG_ERR("ACT", "Error al cambiar a app1");
+        }
+    } else {
+        LOG_ERR("ACT", "No se encontró la partición app1 en la tabla");
+    }
 }
 
 void ActivityManager::goToFileTransfer() {

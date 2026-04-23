@@ -26,6 +26,7 @@
 #include "fontIds.h"
 #include "util/ButtonNavigator.h"
 #include "util/ScreenshotUtil.h"
+#include "esp_ota_ops.h"
 
 HalDisplay display;
 HalGPIO gpio;
